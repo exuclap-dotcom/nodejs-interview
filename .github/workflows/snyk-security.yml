@@ -137,7 +137,6 @@ jobs:
   snyk-code:
     name: Snyk Code (SAST, report-only)
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - name: Check out code
         uses: actions/checkout@v5
@@ -151,7 +150,17 @@ jobs:
         run: npm install --global snyk@latest && snyk --version
 
       - name: Snyk code test
-        run: snyk code test --org="$SNYK_ORG" --severity-threshold=high
+        run: |
+          set +e
+          snyk code test --org="$SNYK_ORG" --severity-threshold=high
+          rc=$?
+          set -e
+          # Report-only: issues found (exit 1) show as a warning, not a failure
+          if [ "$rc" -eq 1 ]; then
+            echo "::warning title=Snyk Code::Issues found – report-only, build not blocked."
+            exit 0
+          fi
+          exit "$rc"
 
   # ---------------------------------------------------------------------------
   # 4) CONTAINER IMAGE – snyk container test, report-only for now
@@ -161,7 +170,6 @@ jobs:
   snyk-container:
     name: Snyk Container (image, report-only)
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - name: Check out code
         uses: actions/checkout@v5
@@ -179,7 +187,16 @@ jobs:
 
       - name: Snyk container test
         run: |
+          set +e
           snyk container test nova-goof:${{ github.sha }} \
             --file=Dockerfile \
             --org="$SNYK_ORG" \
             --severity-threshold=high
+          rc=$?
+          set -e
+          # Report-only: issues found (exit 1) show as a warning, not a failure
+          if [ "$rc" -eq 1 ]; then
+            echo "::warning title=Snyk Container::Issues found – report-only, build not blocked."
+            exit 0
+          fi
+          exit "$rc"
