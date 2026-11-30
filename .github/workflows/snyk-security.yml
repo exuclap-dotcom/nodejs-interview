@@ -2,7 +2,7 @@
 # Nova Bank – Snyk security scans in CI (demo built on cgibbs-snyk/nodejs-interview)
 #
 # What it does – the RELEASE GATE (the GitHub integration's PR checks stay the developer gate)
-#   • Every build   → `snyk test`   : fails on high/critical issues that have a fix.
+#   • Push to main  → `snyk test`   : fails on high/critical issues that have a fix.
 #                                     Start report-only (SNYK_BLOCKING=false), then switch to true.
 #                                     snyk test checks the whole project; for "new issues only" use
 #                                     snyk-delta or time-limited ignores with a reason and expiry.
@@ -37,10 +37,10 @@ env:
 
 jobs:
   # ---------------------------------------------------------------------------
-  # 1) RELEASE GATE – snyk test (runs on PRs, pushes to main and manual runs)
-  # ---------------------------------------------------------------------------
+  # 1) RELEASE GATE – snyk test (push to main and manual runs; PRs use the Snyk PR check)
   snyk-test:
     name: Snyk test (release gate)
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: read
