@@ -21,7 +21,7 @@ name: Snyk Security
 
 on:
   # No pull_request trigger: on PRs, the Snyk GitHub integration's PR check is the developer gate
-  # (it only fails on NEW issues). This pipeline checks what goes to main.
+  # (it only fails on NEW, fixable, high/critical issues). This pipeline checks what goes to main.
   push:
     branches: [main]
   workflow_dispatch: # lets you trigger a run live from the Actions tab during the demo
