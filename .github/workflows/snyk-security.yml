@@ -8,7 +8,7 @@
 #                                     snyk-delta or time-limited ignores with a reason and expiry.
 #   • Push to main  → `snyk monitor`: records what shipped in the owning team's Organization and
 #                                     alerts the team on NEW vulnerabilities disclosed later.
-#   • Every run     → `snyk code test` (SAST), report-only – first-party / AI-written code.
+#   • Push to main  → `snyk code test` (SAST), report-only – first-party / AI-written code.
 #
 # One-time setup (GitHub → Settings → Secrets and variables → Actions)
 #   Secret    SNYK_TOKEN                 Snyk auth token (service account token in production)
@@ -20,8 +20,8 @@
 name: Snyk Security
 
 on:
-  pull_request:
-    branches: [main]
+  # No pull_request trigger: on PRs, the Snyk GitHub integration's PR check is the developer gate
+  # (it only fails on NEW issues). This pipeline checks what goes to main.
   push:
     branches: [main]
   workflow_dispatch: # lets you trigger a run live from the Actions tab during the demo
@@ -132,10 +132,10 @@ jobs:
   # ---------------------------------------------------------------------------
   # 3) FIRST-PARTY / AI-WRITTEN CODE – snyk code test (SAST), report-only for now
   #    Requires Snyk Code to be enabled: Snyk → Settings → Snyk Code → Enable.
-  #    (`snyk monitor` is not supported for Snyk Code.)
   # ---------------------------------------------------------------------------
   snyk-code:
     name: Snyk Code (SAST, report-only)
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Check out code
